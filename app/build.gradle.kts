@@ -55,6 +55,20 @@ kotlin {
     jvmToolchain(21)
 }
 
+// Lint runs with its own tool classpath, which pins the same outdated libraries
+// as AGP's buildscript (see the root build file). Build-time only, not in the APK.
+val patchedToolLibraries = listOf(
+    "org.bouncycastle:bcprov-jdk18on:1.87",
+    "org.bouncycastle:bcpkix-jdk18on:1.87",
+    "org.bouncycastle:bcutil-jdk18on:1.87",
+    "com.google.guava:guava:33.8.0-jre",
+    "org.apache.commons:commons-lang3:3.22.0",
+    "org.apache.httpcomponents:httpclient:4.5.14",
+)
+configurations.matching { it.name == "androidLintTool" }.configureEach {
+    dependencyConstraints.addAll(patchedToolLibraries.map { project.dependencies.constraints.create(it) })
+}
+
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     testImplementation("junit:junit:4.13.2")
