@@ -190,6 +190,17 @@ class BackrestClient(private val settings: Settings) {
         call("Cancel", JSONObject().put("operationId", operationId.toString()))
     }
 
+    /** Queue a maintenance [task] on [repoId]; returns the new operation's ID (0 for unlock). */
+    fun repoTask(repoId: String, task: RepoTask): Long =
+        RepoTask.operationId(
+            call(
+                "DoRepoTask",
+                RepoTask.requestBody(repoId, task),
+                // Unlock runs restic right away instead of queueing it.
+                readTimeoutMs = if (task == RepoTask.UNLOCK) RESTIC_TIMEOUT_MS else READ_TIMEOUT_MS,
+            ),
+        )
+
     /**
      * Start a backup of [planId]. Backrest only answers once the backup has
      * finished, but its handler does not watch the request context, so the

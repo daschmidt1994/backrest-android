@@ -1,5 +1,6 @@
 package at.daschmidt.backrestwidget
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Build
 import android.os.Bundle
@@ -83,6 +84,9 @@ abstract class BrowseActivity : Activity() {
         }
     }
 
+    // Only reached on Android 12 and older (and 13–15 without predictive back): newer
+    // versions deliver back gestures to the OnBackInvokedCallback registered above.
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Back on Android 12 and older; newer versions use the OnBackInvokedCallback")
     override fun onBackPressed() {
         if (!navigateBack()) @Suppress("DEPRECATION") super.onBackPressed()

@@ -72,15 +72,17 @@ jobs:
           "$apksigner" verify --print-certs "$apk" | tee certs.txt
           if grep -q "CN=Android Debug" certs.txt; then echo "::error::APK is debug-signed"; exit 1; fi
           cp "$apk" "backrest-widget-${TAG#v}.apk"
+          # The in-app updater verifies the download against this file.
+          sha256sum -- "backrest-widget-${TAG#v}.apk" > "backrest-widget-${TAG#v}.apk.sha256"
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "backrest-widget-${TAG#v}.apk" --clobber
+            gh release upload "$TAG" "backrest-widget-${TAG#v}.apk" "backrest-widget-${TAG#v}.apk.sha256" --clobber
           else
-            gh release create "$TAG" "backrest-widget-${TAG#v}.apk" --title "$TAG" --notes-file RELEASE_NOTES.md
+            gh release create "$TAG" "backrest-widget-${TAG#v}.apk" "backrest-widget-${TAG#v}.apk.sha256" --title "$TAG" --notes-file RELEASE_NOTES.md
           fi
 
       - name: Remove signing key

@@ -60,6 +60,8 @@ object Refresher {
             settings.lastError = message
             Notifier.afterFailure(context, settings, message)
         }
+        // Independent of the Backrest server: GitHub at most every 12 h.
+        runCatching { Updater.checkIfDue(context, settings) }
         BackrestWidget.updateAll(context)
         return result
     }
