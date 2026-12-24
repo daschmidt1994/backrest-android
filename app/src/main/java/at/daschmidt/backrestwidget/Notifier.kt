@@ -20,6 +20,7 @@ enum class Alert(val channelId: String, val channelName: Int, val settingLabel: 
     TASK_FAILED("tasks", R.string.channel_tasks, R.string.alert_task_failed, true),
     UNREACHABLE("connection", R.string.channel_connection, R.string.alert_unreachable, true),
     REMOTE_DISCONNECTED("remotes", R.string.channel_remotes, R.string.alert_remote_disconnected, true),
+    UPDATE_AVAILABLE("updates", R.string.channel_updates, R.string.alert_update_available, true),
 }
 
 /** Decisions about what to notify, free of Android APIs so they can be unit tested. */
@@ -122,6 +123,14 @@ object Notifier {
             context.getString(R.string.notify_unreachable_text, failed, message))
     }
 
+    /** A newer app release is on GitHub; tapping opens the update screen. */
+    fun updateAvailable(context: Context, settings: Settings, release: AppRelease) {
+        notify(context, settings, Alert.UPDATE_AVAILABLE, 0,
+            context.getString(R.string.notify_update_title, release.version),
+            context.getString(R.string.notify_update_text),
+            UpdateActivity::class.java)
+    }
+
     /** Sends one notification on every channel whose switch is on; returns how many were sent. */
     fun sendTest(context: Context, settings: Settings): Int {
         val enabled = Alert.entries.filter { settings.alertEnabled(it) }
@@ -139,10 +148,18 @@ object Notifier {
 
     private fun planLabel(plan: PlanState) = if (plan.instance != null) "${plan.id} (${plan.instance})" else plan.id
 
-    private fun notify(context: Context, settings: Settings, alert: Alert, id: Int, title: String, text: String) {
+    private fun notify(
+        context: Context,
+        settings: Settings,
+        alert: Alert,
+        id: Int,
+        title: String,
+        text: String,
+        target: Class<*> = MainActivity::class.java,
+    ) {
         if (!settings.alertEnabled(alert) || !canPost(context)) return
         val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+            context, 0, Intent(context, target), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val notification = Notification.Builder(context, alert.channelId)
             .setSmallIcon(R.drawable.ic_notification)

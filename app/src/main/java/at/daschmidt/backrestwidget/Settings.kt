@@ -72,6 +72,21 @@ class Settings(context: Context) {
 
     val configured: Boolean get() = serverUrl.isNotEmpty()
 
+    /** Last time GitHub was asked for a newer release. */
+    var lastUpdateCheckMs: Long
+        get() = prefs.getLong(KEY_UPDATE_CHECK, 0)
+        set(value) = prefs.edit().putLong(KEY_UPDATE_CHECK, value).apply()
+
+    /** Newer release found by the last check, null when the app is current. */
+    var availableUpdate: AppRelease?
+        get() = prefs.getString(KEY_UPDATE, null)?.let { runCatching { AppRelease.fromJson(it) }.getOrNull() }
+        set(value) = prefs.edit().putString(KEY_UPDATE, value?.toJson()).apply()
+
+    /** Release tag that was already notified. */
+    var notifiedUpdateTag: String?
+        get() = prefs.getString(KEY_UPDATE_NOTIFIED, null)
+        set(value) = prefs.edit().putString(KEY_UPDATE_NOTIFIED, value).apply()
+
     var snapshot: Snapshot?
         get() = prefs.getString(KEY_SNAPSHOT, null)?.let { runCatching { Snapshot.fromJson(it) }.getOrNull() }
         set(value) = prefs.edit().putString(KEY_SNAPSHOT, value?.toJson()).apply()
@@ -139,6 +154,9 @@ class Settings(context: Context) {
         const val KEY_ERROR = "error"
         const val KEY_ATTEMPT = "attempt"
         const val KEY_NOTIFIED = "notified_"
+        const val KEY_UPDATE_CHECK = "update_check"
+        const val KEY_UPDATE = "update_available"
+        const val KEY_UPDATE_NOTIFIED = "update_notified"
         const val KEY_ALIAS = "backrest_password"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val IV_LENGTH = 12

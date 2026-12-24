@@ -55,4 +55,24 @@
     <string name="notify_remote_text">Letztes Lebenszeichen %1$s</string>
     <string name="notify_test_title">Test: %1$s</string>
     <string name="notify_test_text">So sieht eine Benachrichtigung dieser Art aus.</string>
+    <string name="repo_tasks">Wartung</string>
+    <string name="alert_update_available">neuer App-Version</string>
+    <string name="channel_updates">App-Updates</string>
+    <string name="notify_update_title">Backrest-App %1$s verfügbar</string>
+    <string name="notify_update_text">Tippen zum Herunterladen und Installieren</string>
+    <string name="update_title">App-Update</string>
+    <string name="update_check">Nach Updates suchen</string>
+    <string name="update_banner">Update auf Version %1$s verfügbar – tippen zum Installieren</string>
+    <string name="update_installed">Installiert: Version %1$s</string>
+    <string name="update_checking">Suche nach Updates …</string>
+    <string name="update_none">Die App ist aktuell.</string>
+    <string name="update_available">Version %1$s ist verfügbar</string>
+    <string name="update_install">Herunterladen &amp; installieren</string>
+    <string name="update_downloading">Lade herunter …</string>
+    <string name="update_installing">Prüfung ok – Installation wird gestartet …</string>
+    <string name="update_done">Update installiert.</string>
+    <string name="update_aborted">Installation abgebrochen.</string>
+    <string name="update_failed">Update fehlgeschlagen: %1$s</string>
+    <string name="update_check_failed">Suche fehlgeschlagen: %1$s</string>
+    <string name="update_allow_sources">Erlaube der App die Installation von Updates und tippe dann erneut auf Installieren.</string>
 </resources>

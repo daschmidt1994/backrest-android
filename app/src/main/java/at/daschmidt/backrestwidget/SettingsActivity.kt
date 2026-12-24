@@ -32,6 +32,9 @@ class SettingsActivity : Activity() {
         val save = findViewById<Button>(R.id.save)
         val alertSwitches = addAlertSwitches(findViewById(R.id.alerts))
         findViewById<TextView>(R.id.version).text = Format.appVersion(this)
+        findViewById<Button>(R.id.check_update).setOnClickListener {
+            startActivity(Intent(this, UpdateActivity::class.java))
+        }
 
         url.setText(settings.serverUrl)
         user.setText(settings.username)

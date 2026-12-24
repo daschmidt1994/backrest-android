@@ -66,6 +66,16 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <TextView
+                android:id="@+id/update_banner"
+                style="@style/Card"
+                android:background="@drawable/card"
+                android:foreground="?android:attr/selectableItemBackground"
+                android:textColor="@color/accent"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
             <LinearLayout
                 style="@style/Card"
                 android:gravity="center_vertical"

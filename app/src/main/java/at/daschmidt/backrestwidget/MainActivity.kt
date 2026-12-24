@@ -3,6 +3,7 @@ package at.daschmidt.backrestwidget
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -42,7 +43,14 @@ class MainActivity : Activity() {
         }
         findViewById<TextView>(R.id.version).text = Format.appVersion(this)
         findViewById<View>(R.id.action_web).setOnClickListener {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(settings.serverUrl))) }
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(settings.serverUrl)))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(this, "Kein Browser gefunden", Toast.LENGTH_SHORT).show()
+            }
+        }
+        findViewById<View>(R.id.update_banner).setOnClickListener {
+            startActivity(Intent(this, UpdateActivity::class.java))
         }
 
         if (Build.VERSION.SDK_INT >= 33 && settings.anyAlertEnabled &&
@@ -111,6 +119,12 @@ class MainActivity : Activity() {
             text = error
         }
 
+        val update = settings.availableUpdate?.takeIf { Updater.isNewerThanInstalled(this, it) }
+        findViewById<TextView>(R.id.update_banner).apply {
+            visibility = if (update != null) View.VISIBLE else View.GONE
+            text = update?.let { getString(R.string.update_banner, it.version) }
+        }
+
         val inflater = LayoutInflater.from(this)
         val running = findViewById<LinearLayout>(R.id.running)
         running.removeAllViews()
@@ -142,7 +156,8 @@ class MainActivity : Activity() {
                 repo.protectedBytes?.let { append("${Format.bytes(it)} gesichert · ") }
                 append("+${Format.bytes(repo.bytesAdded30d)} in 30 Tagen")
             }
-            view.setOnClickListener { startActivity(SnapshotsActivity.intent(this, repo.id)) }
+            view.findViewById<View>(R.id.repo_open).setOnClickListener { startActivity(SnapshotsActivity.intent(this, repo.id)) }
+            view.findViewById<Button>(R.id.repo_tasks).setOnClickListener { chooseRepoTask(repo.id) }
             repos.addView(view)
         }
         findViewById<View>(R.id.repos_label).visibility = if (snapshot?.repos.isNullOrEmpty()) View.GONE else View.VISIBLE
@@ -272,6 +287,39 @@ class MainActivity : Activity() {
                 }.start()
             }
             .show()
+    }
+
+    private fun chooseRepoTask(repoId: String) {
+        val tasks = RepoTask.entries
+        AlertDialog.Builder(this)
+            .setTitle("Wartung „$repoId“")
+            .setItems(tasks.map { it.label }.toTypedArray()) { _, which -> confirmRepoTask(repoId, tasks[which]) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmRepoTask(repoId: String, task: RepoTask) {
+        AlertDialog.Builder(this)
+            .setTitle("${task.label}?")
+            .setMessage("Repository „$repoId“\n\n${task.warning}")
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(if (task.destructive) "Trotzdem ausführen" else "Starten") { _, _ -> runRepoTask(repoId, task) }
+            .show()
+    }
+
+    private fun runRepoTask(repoId: String, task: RepoTask) {
+        val context = applicationContext
+        Thread {
+            val message = try {
+                RepoTask.resultMessage(repoId, task, BackrestClient(Settings(context)).repoTask(repoId, task))
+            } catch (e: Exception) {
+                "${task.label} fehlgeschlagen: ${e.message}"
+            }
+            runOnUiThread {
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                if (!isDestroyed) refresh() else Refresher.refreshSoon(context)
+            }
+        }.start()
     }
 
     private fun confirmBackup(planId: String) {
